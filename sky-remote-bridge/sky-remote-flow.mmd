@@ -1,0 +1,53 @@
+%% Sky Q / Sky Glass / Sky Stream voice remote BLE state + behaviour flow
+%% Used as research context for the reverse-engineering report.
+stateDiagram-v2
+    [*] --> Idle
+
+    state Idle {
+        [*] --> NotPaired
+        NotPaired: LED off, no advertising
+    }
+
+    Idle --> Reset: Hold 7+9 (LED flashes 4x)
+    Reset --> PairingMode_BT: Hold 1+3 (BLE pairing)
+    Reset --> PairingMode_IR: Hold 4+6 (IR-only mode)
+
+    state PairingMode_BT {
+        [*] --> Advertising
+        Advertising: BLE GAP advertising\nname like "URC1110" / "EC201"\nappearance 0x0180 (Remote Control)\nServices advertised: 1812 (HID), vendor UUID
+        Advertising --> Bonded: Just-Works pairing\n(no PIN, LE Secure)
+    }
+
+    state PairingMode_IR {
+        IR_Only: IR codes only\nno voice, no Bluetooth
+    }
+
+    Bonded --> Connected
+    state Connected {
+        [*] --> KeyIdle
+
+        state KeyIdle {
+            KeyIdle: HID over GATT (HoG)\nReport Map = standard\nConsumer Page + Keyboard
+        }
+
+        KeyIdle --> KeyPress: any non-mic button
+        KeyPress: HID input report on 0x2A4D\n(report ID 1/2 standard,\nreport ID 30 used for ADPCM voice)
+        KeyPress --> KeyIdle
+
+        KeyIdle --> VoiceStart: hold mic / voice button
+        state VoiceStart {
+            CTL_Start: Write START opcode to ATVV CTL\nab5e0004-... (or vendor equivalent)
+            CTL_Start --> Streaming
+        }
+
+        state Streaming {
+            Streaming: Notify on ATVV RX\nab5e0003-5a21-4f05-bc7d-af01f617b664\nor HID Vendor Report ID 30\n8 kHz mono 16-bit, ADPCM 4:1\n(20-byte BLE chunks)
+        }
+
+        Streaming --> VoiceStop: release mic button
+        VoiceStop: Write STOP opcode to ATVV CTL
+        VoiceStop --> KeyIdle
+    }
+
+    Connected --> Idle: timeout / battery pull
+    Connected --> PairingMode_IR: Hold 4+6 (toggle to IR)

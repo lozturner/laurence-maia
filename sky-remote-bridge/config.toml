@@ -1,0 +1,58 @@
+# Sky remote -> PC action mapping.
+# Edit this freely; bridge_daemon.py reloads it on the next press.
+#
+# Action syntax:
+#   "key:ctrl+shift+esc"      -> SendInput keystroke chord
+#   "type:hello"              -> type literal text
+#   "shell:notepad.exe"       -> launch a process
+#   "media:play_pause"        -> media key
+#   "ahk:foo.ahk"             -> launch an AHK v2 script in ahk_actions/
+#   "py:mymod.fn"             -> import and call
+
+[global]
+# Buttons that do the same thing in every app
+POWER         = "key:win+l"                  # lock the PC
+HOME          = "key:win+d"                  # show desktop
+BACK          = "key:alt+left"
+TV_GUIDE      = "shell:explorer.exe"
+DPAD_UP       = "key:up"
+DPAD_DOWN     = "key:down"
+DPAD_LEFT     = "key:left"
+DPAD_RIGHT    = "key:right"
+DPAD_CENTER   = "key:enter"
+VOL_UP        = "media:volume_up"
+VOL_DOWN      = "media:volume_down"
+MUTE          = "media:volume_mute"
+PLAY_PAUSE    = "media:play_pause"
+REWIND        = "media:previous"
+FAST_FORWARD  = "media:next"
+RED           = "key:f9"
+GREEN         = "key:f10"
+YELLOW        = "key:f11"
+BLUE          = "key:f12"
+SEARCH        = "key:win+s"
+OPTIONS       = "key:win+x"
+INFO          = "key:win+i"
+
+# --- App-specific overrides ---
+
+[per_app.spotify]
+DPAD_LEFT    = "media:previous"
+DPAD_RIGHT   = "media:next"
+DPAD_CENTER  = "media:play_pause"
+
+[per_app.vlc]
+DPAD_CENTER  = "key:space"      # vlc uses space for pause
+DPAD_LEFT    = "key:left"
+DPAD_RIGHT   = "key:right"
+RED          = "key:s"          # snapshot
+RECORD       = "key:shift+r"
+
+[per_app.obs64]
+RECORD       = "key:f9"         # obs hotkey for start/stop record
+RED          = "key:f10"        # start/stop streaming
+
+[per_app.chrome]
+BACK         = "key:alt+left"
+SEARCH       = "key:ctrl+l"
+TV_GUIDE     = "key:ctrl+t"     # new tab

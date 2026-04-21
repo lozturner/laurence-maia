@@ -1,0 +1,51 @@
+{
+  "_comment": "Hotspot map for Sky Q voice remote (admireit_front.png). Coordinates in the 236x800 space of virtual_remote/assets/sky_q_voice_remote.png. Measured visually against a 4x grid-annotated crop of the source image. Run virtual_remote/hotspot_debug.py to re-render the overlay after edits.",
+  "image": "assets/sky_q_voice_remote.png",
+  "canvas": {"width": 236, "height": 800},
+  "hotspots": [
+    {"label": "POWER",         "cx":  50, "cy":  95,  "r": 16},
+    {"label": "RECENT",        "cx": 185, "cy":  95,  "r": 16},
+    {"label": "PLAY_PAUSE",    "cx": 118, "cy": 125,  "r": 18},
+    {"label": "REWIND",        "cx":  45, "cy": 155,  "r": 14},
+    {"label": "FAST_FORWARD",  "cx": 185, "cy": 155,  "r": 14},
+
+    {"label": "DPAD_UP",       "cx": 118, "cy": 215,  "r": 20},
+    {"label": "DPAD_LEFT",     "cx":  75, "cy": 250,  "r": 20},
+    {"label": "DPAD_CENTER",   "cx": 118, "cy": 250,  "r": 22},
+    {"label": "DPAD_RIGHT",    "cx": 165, "cy": 250,  "r": 20},
+    {"label": "DPAD_DOWN",     "cx": 118, "cy": 285,  "r": 20},
+
+    {"label": "BACK",          "cx":  65, "cy": 305,  "r": 16},
+    {"label": "HOME",          "cx": 118, "cy": 318,  "r": 18},
+    {"label": "OPTIONS",       "cx": 170, "cy": 305,  "r": 16},
+
+    {"label": "VOL_UP",        "cx":  50, "cy": 390,  "r": 16},
+    {"label": "VOICE_PRESS",   "cx": 118, "cy": 390,  "r": 20, "is_voice": true},
+    {"label": "CH_UP",         "cx": 185, "cy": 390,  "r": 16},
+
+    {"label": "VOL_DOWN",      "cx":  50, "cy": 430,  "r": 16},
+    {"label": "RECORD",        "cx": 118, "cy": 430,  "r": 18},
+    {"label": "CH_DOWN",       "cx": 185, "cy": 430,  "r": 16},
+
+    {"label": "SUBTITLE",      "cx":  50, "cy": 485,  "r": 12},
+    {"label": "HELP",          "cx":  95, "cy": 485,  "r": 12},
+    {"label": "SEARCH",        "cx": 140, "cy": 485,  "r": 12},
+    {"label": "INFO",          "cx": 185, "cy": 485,  "r": 12},
+
+    {"label": "RED",           "cx":  50, "cy": 535,  "r": 12},
+    {"label": "GREEN",         "cx":  95, "cy": 535,  "r": 12},
+    {"label": "YELLOW",        "cx": 140, "cy": 535,  "r": 12},
+    {"label": "BLUE",          "cx": 185, "cy": 535,  "r": 12},
+
+    {"label": "1",             "cx":  50, "cy": 580,  "r": 16},
+    {"label": "2",             "cx": 118, "cy": 580,  "r": 16},
+    {"label": "3",             "cx": 185, "cy": 580,  "r": 16},
+    {"label": "4",             "cx":  50, "cy": 630,  "r": 16},
+    {"label": "5",             "cx": 118, "cy": 630,  "r": 16},
+    {"label": "6",             "cx": 185, "cy": 630,  "r": 16},
+    {"label": "7",             "cx":  50, "cy": 680,  "r": 16},
+    {"label": "8",             "cx": 118, "cy": 680,  "r": 16},
+    {"label": "9",             "cx": 185, "cy": 680,  "r": 16},
+    {"label": "0",             "cx": 118, "cy": 730,  "r": 16}
+  ]
+}

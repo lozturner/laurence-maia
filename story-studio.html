@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laurence and Maia's Magic Story Studio</title>
+<style>
+:root {
+  --primary: #ff6b9d;
+  --secondary: #6bb4ff;
+  --accent: #ffd93d;
+  --green: #6bcf7f;
+  --purple: #b66bff;
+  --bg: #fff8e7;
+  --text: #2d2a4a;
+  --border: #2d2a4a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Comic Sans MS', 'Trebuchet MS', sans-serif; }
+html, body { height: 100%; }
+body {
+  background: linear-gradient(135deg, #ffe9f3 0%, #e9f3ff 50%, #fff8e7 100%);
+  color: var(--text);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  background: linear-gradient(90deg, var(--primary), var(--purple));
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  border-bottom: 4px solid var(--border);
+  flex-shrink: 0;
+}
+header h1 { color: white; font-size: 22px; text-shadow: 2px 2px 0 var(--border); }
+.user-info { display: flex; gap: 8px; align-items: center; }
+.user-badge { background: white; color: var(--text); padding: 4px 12px; border-radius: 20px; border: 2px solid var(--border); font-weight: bold; font-size: 13px; }
+.actions { display: flex; gap: 6px; }
+.btn {
+  background: var(--accent);
+  color: var(--text);
+  border: 3px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--border);
+  transition: all 0.1s;
+  font-family: inherit;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--border); }
+.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--border); }
+.btn-primary { background: var(--green); color: white; }
+.btn-secondary { background: var(--secondary); color: white; }
+.btn-danger { background: #ff6b6b; color: white; }
+
+main {
+  display: grid;
+  grid-template-columns: 230px 1fr 200px;
+  flex: 1;
+  gap: 8px;
+  padding: 8px;
+  min-height: 0;
+}
+aside {
+  background: white;
+  border: 3px solid var(--border);
+  border-radius: 16px;
+  padding: 10px;
+  overflow-y: auto;
+  box-shadow: 0 4px 0 var(--border);
+}
+aside h2 { font-size: 14px; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 2px dashed var(--border); }
+.section { margin-bottom: 10px; }
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.tool-btn {
+  background: var(--secondary);
+  color: white;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 4px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: bold;
+  font-family: inherit;
+  text-align: center;
+}
+.tool-btn.active { background: var(--accent); color: var(--text); transform: scale(1.05); }
+.tool-btn .icon { display: block; font-size: 18px; margin-bottom: 1px; }
+
+.color-picker { width: 100%; height: 36px; border: 2px solid var(--border); border-radius: 8px; cursor: pointer; }
+.brush-size { width: 100%; }
+
+input[type="text"] {
+  width: 100%;
+  padding: 6px 8px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.story-area {
+  background: white;
+  border: 3px solid var(--border);
+  border-radius: 16px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 4px 0 var(--border);
+  overflow: hidden;
+  min-height: 0;
+}
+
+.story-title-input {
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  width: 80%;
+  padding: 4px;
+}
+.story-title-input:focus { outline: 2px dashed var(--primary); border-radius: 6px; }
+
+.page-info {
+  font-size: 13px;
+  font-weight: bold;
+  margin: 4px 0;
+}
+
+.book {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 2000px;
+  position: relative;
+  min-height: 0;
+}
+
+.page {
+  width: 100%;
+  max-width: 720px;
+  aspect-ratio: 16/10;
+  background: white;
+  border: 3px solid var(--border);
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 30px, rgba(0,0,0,0.04) 30px, rgba(0,0,0,0.04) 31px),
+    linear-gradient(135deg, #fffef0, #fff);
+  transform-origin: center center;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.page.flipping-next { transform: rotateY(-90deg); opacity: 0.3; }
+.page.flipping-prev { transform: rotateY(90deg); opacity: 0.3; }
+
+.page-canvas {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.layer {
+  position: absolute;
+  cursor: move;
+  border: 2px dashed transparent;
+  user-select: none;
+}
+.layer.selected { border-color: var(--primary); }
+.layer img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.layer.text-layer { padding: 4px 8px; min-width: 50px; white-space: nowrap; }
+
+.page-controls {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.layer-list { list-style: none; }
+.layer-list li {
+  background: #f0f8ff;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 6px;
+  margin-bottom: 3px;
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.layer-list li.active { background: var(--accent); }
+.layer-list .del-btn {
+  background: #ff6b6b;
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: bold;
+}
+
+footer {
+  height: 195px;
+  background: white;
+  border: 3px solid var(--border);
+  border-radius: 16px;
+  margin: 0 8px 8px;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: 230px 1fr 130px;
+  gap: 10px;
+  box-shadow: 0 4px 0 var(--border);
+  flex-shrink: 0;
+}
+
+.block-palette {
+  background: #f0f8ff;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 6px;
+  overflow-y: auto;
+}
+.block-palette h3 { font-size: 12px; margin-bottom: 6px; text-align: center; }
+
+.block {
+  color: white;
+  padding: 6px 8px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  cursor: grab;
+  font-size: 11px;
+  font-weight: bold;
+  user-select: none;
+}
+.block.event { background: var(--accent); color: var(--text); }
+.block.motion { background: var(--secondary); }
+.block.looks { background: var(--purple); }
+.block.control { background: var(--green); }
+.block.sound { background: var(--primary); }
+.block input {
+  width: 50px;
+  margin: 0 2px;
+  padding: 1px 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+.script-area {
+  background: #fffef0;
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  padding: 8px;
+  overflow-y: auto;
+  position: relative;
+}
+.script-area:empty::before {
+  content: "Drag magic blocks here to make your story come alive! ✨";
+  color: #999;
+  font-size: 12px;
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  width: 90%;
+}
+
+.script-block {
+  background: var(--purple);
+  color: white;
+  padding: 6px 22px 6px 10px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  font-size: 11px;
+  font-weight: bold;
+  position: relative;
+}
+.script-block .remove {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: white;
+  color: red;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  font-size: 9px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.play-area {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.play-btn {
+  background: var(--green);
+  color: white;
+  border: 3px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  flex: 1;
+  font-family: inherit;
+  box-shadow: 0 4px 0 var(--border);
+}
+.play-btn:hover { transform: translateY(-2px); }
+
+.modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+.modal.show { display: flex; }
+.modal-content {
+  background: white;
+  border: 4px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  max-width: 880px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 0 var(--border);
+}
+.modal-content h2 { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.gallery-item {
+  background: #f0f8ff;
+  border: 3px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+  transition: all 0.2s;
+}
+.gallery-item:hover { transform: translateY(-3px); box-shadow: 0 4px 0 var(--border); }
+.gallery-item .preview {
+  width: 100%;
+  aspect-ratio: 16/10;
+  background: white;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+}
+.gallery-item h3 { font-size: 13px; margin-top: 6px; }
+.gallery-item .meta { font-size: 10px; color: #666; }
+
+.image-results {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 4px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.image-results img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  cursor: pointer;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+}
+.image-results img:hover { transform: scale(1.05); border-color: var(--primary); }
+
+.preset-images {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  margin-top: 4px;
+}
+.preset-images button {
+  background: white;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  padding: 4px;
+  cursor: pointer;
+  font-size: 18px;
+}
+.preset-images button:hover { background: var(--accent); transform: scale(1.1); }
+
+.toast {
+  position: fixed;
+  top: 75px;
+  right: 20px;
+  background: var(--green);
+  color: white;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 3px solid var(--border);
+  font-weight: bold;
+  z-index: 2000;
+  box-shadow: 0 4px 0 var(--border);
+  animation: slideIn 0.3s;
+}
+@keyframes slideIn {
+  from { transform: translateX(120%); }
+  to { transform: translateX(0); }
+}
+
+.story-stage {
+  background: linear-gradient(180deg, #87ceeb, #98e4d6);
+  border: 4px solid var(--border);
+  border-radius: 16px;
+  width: 800px;
+  max-width: 90vw;
+  aspect-ratio: 16/10;
+  position: relative;
+  overflow: hidden;
+}
+.stage-text {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  border: 3px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 24px;
+  font-size: 18px;
+  font-weight: bold;
+  max-width: 80%;
+  text-align: center;
+  display: none;
+  z-index: 100;
+}
+
+#storyIdea { font-size: 11px; margin-top: 6px; font-style: italic; line-height: 1.3; }
+.section h3 { font-size: 12px; margin-bottom: 4px; color: var(--primary); }
+hr { border: none; border-top: 2px dashed var(--border); margin: 8px 0; }
+
+.bg-color-row { display: flex; gap: 4px; margin-top: 4px; }
+.bg-color-row button {
+  flex: 1;
+  height: 24px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎨 Laurence & Maia's Magic Story Studio ✨</h1>
+  <div class="user-info">
+    <span class="user-badge">👨 Laurence (36)</span>
+    <span class="user-badge">👧 Maia (7)</span>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" onclick="newStory()">✨ New</button>
+    <button class="btn" onclick="saveStory()">💾 Save</button>
+    <button class="btn btn-secondary" onclick="openGallery()">🖼️ Gallery</button>
+    <button class="btn btn-primary" onclick="playStory()">▶️ Play</button>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT TOOLBOX -->
+  <aside class="toolbox">
+    <div class="section">
+      <h2>🛠️ Tools</h2>
+      <div class="tool-grid">
+        <button class="tool-btn active" data-tool="select"><span class="icon">👆</span>Move</button>
+        <button class="tool-btn" data-tool="brush"><span class="icon">🖌️</span>Brush</button>
+        <button class="tool-btn" data-tool="fill"><span class="icon">🪣</span>Fill</button>
+        <button class="tool-btn" data-tool="eraser"><span class="icon">🧹</span>Erase</button>
+        <button class="tool-btn" data-tool="text"><span class="icon">📝</span>Text</button>
+        <button class="tool-btn" data-tool="shape"><span class="icon">⭐</span>Shape</button>
+      </div>
+      <input type="color" class="color-picker" id="colorPicker" value="#ff6b9d">
+      <label style="font-size:11px">Brush: <span id="brushSizeDisplay">5</span>px</label>
+      <input type="range" class="brush-size" id="brushSize" min="1" max="50" value="5">
+    </div>
+
+    <div class="section">
+      <h2>🖼️ Add a Picture</h2>
+      <input type="text" id="imageUrl" placeholder="Paste a picture link...">
+      <button class="btn btn-secondary" style="width:100%;font-size:11px;padding:5px" onclick="addImageFromUrl()">Add From Link</button>
+      <input type="file" id="imageFile" accept="image/*" style="display:none" onchange="addImageFromFile(event)">
+      <button class="btn" style="width:100%;font-size:11px;padding:5px;margin-top:4px" onclick="document.getElementById('imageFile').click()">📁 Upload File</button>
+    </div>
+
+    <div class="section">
+      <h2>🌐 Search Internet</h2>
+      <input type="text" id="webSearch" placeholder="cat, castle, rainbow...">
+      <button class="btn btn-secondary" style="width:100%;font-size:11px;padding:5px" onclick="searchWeb()">🔍 Find Pictures</button>
+      <div class="image-results" id="searchResults"></div>
+    </div>
+
+    <div class="section">
+      <h2>😊 Stickers</h2>
+      <div class="preset-images">
+        <button onclick="addEmoji('🦄')">🦄</button>
+        <button onclick="addEmoji('🌈')">🌈</button>
+        <button onclick="addEmoji('🌟')">🌟</button>
+        <button onclick="addEmoji('🦋')">🦋</button>
+        <button onclick="addEmoji('🐱')">🐱</button>
+        <button onclick="addEmoji('🐶')">🐶</button>
+        <button onclick="addEmoji('🌸')">🌸</button>
+        <button onclick="addEmoji('🍰')">🍰</button>
+        <button onclick="addEmoji('👑')">👑</button>
+        <button onclick="addEmoji('🏰')">🏰</button>
+        <button onclick="addEmoji('🌳')">🌳</button>
+        <button onclick="addEmoji('☀️')">☀️</button>
+        <button onclick="addEmoji('🌙')">🌙</button>
+        <button onclick="addEmoji('❤️')">❤️</button>
+        <button onclick="addEmoji('🐰')">🐰</button>
+        <button onclick="addEmoji('🐻')">🐻</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>🎨 Page Color</h2>
+      <div class="bg-color-row">
+        <button style="background:#fff" onclick="setBgColor('#fff')"></button>
+        <button style="background:#ffe4e1" onclick="setBgColor('#ffe4e1')"></button>
+        <button style="background:#e0f7fa" onclick="setBgColor('#e0f7fa')"></button>
+        <button style="background:#fff9c4" onclick="setBgColor('#fff9c4')"></button>
+        <button style="background:#dcedc8" onclick="setBgColor('#dcedc8')"></button>
+        <button style="background:#000;color:#fff" onclick="setBgColor('#1a1a3a')"></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTER STORY AREA -->
+  <section class="story-area">
+    <input type="text" class="story-title-input" id="storyTitle" value="My Amazing Story" placeholder="Story Title">
+    <div class="page-info">📖 Page <span id="currentPageNum">1</span> of <span id="totalPages">1</span></div>
+    <div class="book">
+      <div class="page" id="currentPage">
+        <canvas class="page-canvas" id="drawCanvas" width="720" height="450"></canvas>
+      </div>
+    </div>
+    <div class="page-controls">
+      <button class="btn btn-secondary" onclick="prevPage()">⬅️ Previous</button>
+      <button class="btn btn-primary" onclick="addPage()">➕ Add Page</button>
+      <button class="btn btn-secondary" onclick="nextPage()">Next ➡️</button>
+      <button class="btn btn-danger" onclick="deletePage()">🗑️</button>
+    </div>
+  </section>
+
+  <!-- RIGHT LAYERS / TEXT PANEL -->
+  <aside class="layers">
+    <div class="section">
+      <h2>📚 Layers</h2>
+      <ul class="layer-list" id="layerList"></ul>
+    </div>
+    <hr>
+    <div class="section">
+      <h2>✏️ Add Words</h2>
+      <input type="text" id="textInput" placeholder="Type words...">
+      <button class="btn btn-primary" style="width:100%;font-size:11px;padding:5px" onclick="addText()">Add to Page</button>
+    </div>
+    <hr>
+    <div class="section">
+      <h2>💡 Story Idea</h2>
+      <button class="btn" style="width:100%;font-size:11px;padding:4px" onclick="newStoryIdea()">New Idea!</button>
+      <p id="storyIdea">Click for a magical story idea!</p>
+    </div>
+  </aside>
+</main>
+
+<!-- BOTTOM CODE BLOCKS -->
+<footer>
+  <div class="block-palette">
+    <h3>🧩 Magic Code Blocks</h3>
+    <div class="block event" draggable="true" data-action="start">▶ When Play clicked</div>
+    <div class="block looks" draggable="true" data-action="say">💬 Say "<input value='Hello!'>"</div>
+    <div class="block control" draggable="true" data-action="wait">⏳ Wait <input value='1' style='width:30px'> sec</div>
+    <div class="block motion" draggable="true" data-action="next">📖 Turn Page</div>
+    <div class="block control" draggable="true" data-action="repeat">🔁 Repeat <input value='3' style='width:30px'></div>
+    <div class="block control" draggable="true" data-action="if">❓ If happy then "<input value='Yay!'>"</div>
+    <div class="block sound" draggable="true" data-action="sound">🔊 Play sound <input value='ding'></div>
+    <div class="block looks" draggable="true" data-action="show">👁️ Show all layers</div>
+    <div class="block looks" draggable="true" data-action="hide">🙈 Hide layers</div>
+  </div>
+
+  <div class="script-area" id="scriptArea" ondrop="dropBlock(event)" ondragover="event.preventDefault()"></div>
+
+  <div class="play-area">
+    <button class="play-btn" onclick="playStory()">▶️ PLAY<br>STORY</button>
+    <button class="btn btn-danger" style="font-size:11px;padding:6px" onclick="clearScript()">🗑️ Clear Code</button>
+  </div>
+</footer>
+
+<!-- GALLERY MODAL -->
+<div class="modal" id="galleryModal">
+  <div class="modal-content">
+    <h2>
+      🖼️ Story Gallery
+      <button class="btn btn-danger" onclick="closeGallery()">✖ Close</button>
+    </h2>
+    <p style="font-size:13px;color:#666">All your saved stories live here!</p>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </div>
+</div>
+
+<!-- STORY PLAYER MODAL -->
+<div class="modal" id="playerModal">
+  <div class="modal-content" style="background:transparent;border:none;box-shadow:none;padding:0">
+    <div class="story-stage" id="storyStage">
+      <div class="stage-text" id="stageText"></div>
+    </div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="btn btn-danger" onclick="stopPlay()">✖ Stop</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================
+// LAURENCE & MAIA'S MAGIC STORY STUDIO
+// Single-file HTML/CSS/JS creative coding playground
+// =====================================================
+
+const STORAGE_KEY = 'laurence_maia_studio_v1';
+
+let state = {
+  currentStory: makeNewStory(),
+  currentTool: 'select',
+  selectedLayer: null,
+  brushColor: '#ff6b9d',
+  brushSize: 5,
+  isDrawing: false
+};
+
+let galleryStories = [];
+
+function makeNewStory() {
+  return {
+    id: null,
+    title: 'My Amazing Story',
+    pages: [{ layers: [], drawing: null, bg: '#fff' }],
+    currentPage: 0,
+    script: [],
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+}
+
+// =====================================================
+// INIT
+// =====================================================
+window.addEventListener('load', () => {
+  initToolbox();
+  initCanvas();
+  initBlockDrag();
+  loadFromStorage();
+  renderPage();
+  setTimeout(() => toast('Welcome Laurence and Maia! ✨'), 300);
+});
+
+function initToolbox() {
+  document.querySelectorAll('.tool-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.currentTool = btn.dataset.tool;
+    });
+  });
+
+  document.getElementById('colorPicker').addEventListener('change', e => {
+    state.brushColor = e.target.value;
+  });
+
+  document.getElementById('brushSize').addEventListener('input', e => {
+    state.brushSize = parseInt(e.target.value);
+    document.getElementById('brushSizeDisplay').textContent = e.target.value;
+  });
+
+  document.getElementById('storyTitle').addEventListener('input', e => {
+    state.currentStory.title = e.target.value;
+  });
+
+  // Keyboard: Delete to remove selected layer
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Delete' && state.selectedLayer && document.activeElement.tagName !== 'INPUT') {
+      removeLayer(state.selectedLayer);
+    }
+  });
+}
+
+// =====================================================
+// CANVAS DRAWING
+// =====================================================
+function initCanvas() {
+  const canvas = document.getElementById('drawCanvas');
+  const ctx = canvas.getContext('2d');
+  let lastX = 0, lastY = 0;
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  }
+
+  canvas.addEventListener('mousedown', e => {
+    const pos = getPos(e);
+    if (state.currentTool === 'brush' || state.currentTool === 'eraser') {
+      state.isDrawing = true;
+      lastX = pos.x;
+      lastY = pos.y;
+      // Draw initial dot
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, state.brushSize / 2, 0, Math.PI * 2);
+      ctx.fillStyle = state.currentTool === 'eraser' ? '#fff' : state.brushColor;
+      if (state.currentTool === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+      }
+      ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+    } else if (state.currentTool === 'fill') {
+      ctx.fillStyle = state.brushColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      saveDrawing();
+    } else if (state.currentTool === 'shape') {
+      ctx.fillStyle = state.brushColor;
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, state.brushSize * 4, 0, Math.PI * 2);
+      ctx.fill();
+      saveDrawing();
+    } else if (state.currentTool === 'text') {
+      const text = prompt('Type your text:');
+      if (text) {
+        addTextLayer(text, pos.x / canvas.width * 100, pos.y / canvas.height * 100);
+      }
+    }
+  });
+
+  canvas.addEventListener('mousemove', e => {
+    if (!state.isDrawing) return;
+    const pos = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(pos.x, pos.y);
+    if (state.currentTool === 'eraser') {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineWidth = state.brushSize * 2;
+    } else {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = state.brushColor;
+      ctx.lineWidth = state.brushSize;
+    }
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    lastX = pos.x;
+    lastY = pos.y;
+  });
+
+  function endDraw() {
+    if (state.isDrawing) {
+      state.isDrawing = false;
+      ctx.globalCompositeOperation = 'source-over';
+      saveDrawing();
+    }
+  }
+
+  canvas.addEventListener('mouseup', endDraw);
+  canvas.addEventListener('mouseleave', endDraw);
+}
+
+function saveDrawing() {
+  const canvas = document.getElementById('drawCanvas');
+  state.currentStory.pages[state.currentStory.currentPage].drawing = canvas.toDataURL();
+}
+
+function clearCanvas() {
+  const canvas = document.getElementById('drawCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function setBgColor(color) {
+  state.currentStory.pages[state.currentStory.currentPage].bg = color;
+  document.getElementById('currentPage').style.backgroundColor = color;
+}
+
+// =====================================================
+// LAYERS (images, text, emoji stickers)
+// =====================================================
+function addImageLayer(src) {
+  const offset = state.currentStory.pages[state.currentStory.currentPage].layers.length * 4;
+  const layer = {
+    id: 'l_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    type: 'image',
+    src: src,
+    x: 30 + offset,
+    y: 25 + offset,
+    width: 30,
+    height: 30
+  };
+  state.currentStory.pages[state.currentStory.currentPage].layers.push(layer);
+  renderPage();
+}
+
+function addTextLayer(text, x = 30, y = 30) {
+  const layer = {
+    id: 'l_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    type: 'text',
+    text: text,
+    x: x,
+    y: y,
+    width: 35,
+    height: 12,
+    color: state.brushColor,
+    fontSize: 28
+  };
+  state.currentStory.pages[state.currentStory.currentPage].layers.push(layer);
+  renderPage();
+}
+
+function addEmoji(emoji) {
+  const offset = state.currentStory.pages[state.currentStory.currentPage].layers.length * 4;
+  const layer = {
+    id: 'l_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    type: 'emoji',
+    text: emoji,
+    x: 35 + offset,
+    y: 30 + offset,
+    width: 18,
+    height: 18,
+    fontSize: 70
+  };
+  state.currentStory.pages[state.currentStory.currentPage].layers.push(layer);
+  renderPage();
+  toast('Added ' + emoji + '!');
+}
+
+function addImageFromUrl() {
+  const url = document.getElementById('imageUrl').value.trim();
+  if (!url) return toast('Paste a picture link first!');
+  addImageLayer(url);
+  document.getElementById('imageUrl').value = '';
+  toast('Picture added! 🎨');
+}
+
+function addImageFromFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    addImageLayer(e.target.result);
+    toast('Picture added! 🎨');
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+}
+
+function addText() {
+  const text = document.getElementById('textInput').value.trim();
+  if (!text) return toast('Type some words first!');
+  addTextLayer(text);
+  document.getElementById('textInput').value = '';
+  toast('Words added! ✏️');
+}
+
+function renderLayer(layer, container) {
+  const div = document.createElement('div');
+  div.className = 'layer';
+  div.dataset.id = layer.id;
+  div.style.left = layer.x + '%';
+  div.style.top = layer.y + '%';
+  div.style.width = layer.width + '%';
+  div.style.height = layer.height + '%';
+  if (layer.id === state.selectedLayer) div.classList.add('selected');
+
+  if (layer.type === 'image') {
+    const img = document.createElement('img');
+    img.src = layer.src;
+    img.crossOrigin = 'anonymous';
+    img.draggable = false;
+    img.onerror = () => { div.innerHTML = '⚠️'; div.style.fontSize = '40px'; };
+    div.appendChild(img);
+  } else if (layer.type === 'text') {
+    div.classList.add('text-layer');
+    div.textContent = layer.text;
+    div.style.color = layer.color || '#000';
+    div.style.fontSize = (layer.fontSize || 24) + 'px';
+    div.style.fontWeight = 'bold';
+    div.style.textShadow = '1px 1px 0 white, -1px -1px 0 white, 1px -1px 0 white, -1px 1px 0 white';
+  } else if (layer.type === 'emoji') {
+    div.textContent = layer.text;
+    div.style.fontSize = (layer.fontSize || 60) + 'px';
+    div.style.display = 'flex';
+    div.style.alignItems = 'center';
+    div.style.justifyContent = 'center';
+  }
+
+  // Drag to move
+  let dragging = false;
+  let offsetX = 0, offsetY = 0;
+
+  div.addEventListener('mousedown', e => {
+    if (state.currentTool !== 'select') return;
+    e.stopPropagation();
+    dragging = true;
+    state.selectedLayer = layer.id;
+    document.querySelectorAll('.layer').forEach(l => l.classList.remove('selected'));
+    div.classList.add('selected');
+    const rect = container.getBoundingClientRect();
+    offsetX = e.clientX - rect.left - (layer.x / 100) * rect.width;
+    offsetY = e.clientY - rect.top - (layer.y / 100) * rect.height;
+    renderLayerList();
+  });
+
+  function onMove(e) {
+    if (!dragging) return;
+    const rect = container.getBoundingClientRect();
+    layer.x = Math.max(0, Math.min(95, ((e.clientX - rect.left - offsetX) / rect.width) * 100));
+    layer.y = Math.max(0, Math.min(95, ((e.clientY - rect.top - offsetY) / rect.height) * 100));
+    div.style.left = layer.x + '%';
+    div.style.top = layer.y + '%';
+  }
+
+  function onUp() { dragging = false; }
+
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
+
+  // Mouse wheel: resize
+  div.addEventListener('wheel', e => {
+    if (state.currentTool !== 'select') return;
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -2 : 2;
+    layer.width = Math.max(5, Math.min(100, layer.width + delta));
+    layer.height = Math.max(5, Math.min(100, layer.height + delta));
+    if (layer.fontSize) layer.fontSize = Math.max(12, layer.fontSize + delta * 2);
+    div.style.width = layer.width + '%';
+    div.style.height = layer.height + '%';
+    if (layer.fontSize) div.style.fontSize = layer.fontSize + 'px';
+  }, { passive: false });
+
+  // Double-click delete
+  div.addEventListener('dblclick', e => {
+    e.stopPropagation();
+    if (confirm('Delete this layer?')) removeLayer(layer.id);
+  });
+
+  container.appendChild(div);
+}
+
+function renderPage() {
+  const page = state.currentStory.pages[state.currentStory.currentPage];
+  const pageEl = document.getElementById('currentPage');
+
+  // Set background color
+  pageEl.style.backgroundColor = page.bg || '#fff';
+
+  // Remove old layer divs (keep canvas)
+  pageEl.querySelectorAll('.layer').forEach(l => l.remove());
+
+  // Restore drawing
+  const canvas = document.getElementById('drawCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (page.drawing) {
+    const img = new Image();
+    img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    img.src = page.drawing;
+  }
+
+  // Render layers
+  page.layers.forEach(layer => renderLayer(layer, pageEl));
+
+  // Update page info
+  document.getElementById('currentPageNum').textContent = state.currentStory.currentPage + 1;
+  document.getElementById('totalPages').textContent = state.currentStory.pages.length;
+
+  renderLayerList();
+}
+
+function renderLayerList() {
+  const list = document.getElementById('layerList');
+  list.innerHTML = '';
+  const page = state.currentStory.pages[state.currentStory.currentPage];
+  page.layers.forEach((layer, i) => {
+    const li = document.createElement('li');
+    if (layer.id === state.selectedLayer) li.classList.add('active');
+    let label = '';
+    if (layer.type === 'image') label = '🖼️ Pic';
+    else if (layer.type === 'text') label = '📝 ' + (layer.text || '').slice(0, 8);
+    else if (layer.type === 'emoji') label = layer.text + ' Stickr';
+    li.innerHTML = '<span>#' + (i+1) + ' ' + label + '</span>';
+    const del = document.createElement('button');
+    del.className = 'del-btn';
+    del.textContent = '✖';
+    del.onclick = (e) => { e.stopPropagation(); removeLayer(layer.id); };
+    li.appendChild(del);
+    li.addEventListener('click', () => {
+      state.selectedLayer = layer.id;
+      renderPage();
+    });
+    list.appendChild(li);
+  });
+}
+
+function removeLayer(id) {
+  const page = state.currentStory.pages[state.currentStory.currentPage];
+  page.layers = page.layers.filter(l => l.id !== id);
+  if (state.selectedLayer === id) state.selectedLayer = null;
+  renderPage();
+}
+
+// =====================================================
+// PAGES with FLIP ANIMATION
+// =====================================================
+function nextPage() {
+  saveDrawing();
+  if (state.currentStory.currentPage < state.currentStory.pages.length - 1) {
+    flipPage('next');
+  } else {
+    toast('This is the last page! Add a new one ➕');
+  }
+}
+
+function prevPage() {
+  saveDrawing();
+  if (state.currentStory.currentPage > 0) {
+    flipPage('prev');
+  } else {
+    toast('You are on the first page!');
+  }
+}
+
+function flipPage(direction) {
+  const pageEl = document.getElementById('currentPage');
+  pageEl.classList.add('flipping-' + direction);
+  setTimeout(() => {
+    state.currentStory.currentPage += direction === 'next' ? 1 : -1;
+    renderPage();
+    pageEl.classList.remove('flipping-' + direction);
+  }, 350);
+}
+
+function addPage() {
+  saveDrawing();
+  state.currentStory.pages.push({ layers: [], drawing: null, bg: '#fff' });
+  state.currentStory.currentPage = state.currentStory.pages.length - 1;
+  const pageEl = document.getElementById('currentPage');
+  pageEl.classList.add('flipping-next');
+  setTimeout(() => {
+    renderPage();
+    pageEl.classList.remove('flipping-next');
+    toast('New page added! 📖');
+  }, 350);
+}
+
+function deletePage() {
+  if (state.currentStory.pages.length === 1) return toast('Cannot delete the only page!');
+  if (!confirm('Delete this page?')) return;
+  state.currentStory.pages.splice(state.currentStory.currentPage, 1);
+  if (state.currentStory.currentPage >= state.currentStory.pages.length) {
+    state.currentStory.currentPage = state.currentStory.pages.length - 1;
+  }
+  renderPage();
+  toast('Page deleted!');
+}
+
+// =====================================================
+// SCRATCH-LIKE BLOCK PROGRAMMING
+// =====================================================
+function initBlockDrag() {
+  document.querySelectorAll('.block').forEach(block => {
+    block.addEventListener('dragstart', e => {
+      const inputs = Array.from(block.querySelectorAll('input')).map(i => i.value);
+      // Build display text by replacing inputs with values
+      const clone = block.cloneNode(true);
+      clone.querySelectorAll('input').forEach((inp, idx) => {
+        const span = document.createElement('span');
+        span.textContent = '"' + inputs[idx] + '"';
+        inp.replaceWith(span);
+      });
+      const blockData = {
+        action: block.dataset.action,
+        text: clone.textContent,
+        inputs: inputs
+      };
+      e.dataTransfer.setData('block', JSON.stringify(blockData));
+    });
+  });
+}
+
+function dropBlock(e) {
+  e.preventDefault();
+  try {
+    const data = JSON.parse(e.dataTransfer.getData('block'));
+    state.currentStory.script.push(data);
+    renderScript();
+  } catch (err) {}
+}
+
+function renderScript() {
+  const area = document.getElementById('scriptArea');
+  area.innerHTML = '';
+  state.currentStory.script.forEach((b, i) => {
+    const div = document.createElement('div');
+    div.className = 'script-block';
+    div.textContent = b.text;
+    const remove = document.createElement('button');
+    remove.className = 'remove';
+    remove.textContent = '✖';
+    remove.onclick = () => {
+      state.currentStory.script.splice(i, 1);
+      renderScript();
+    };
+    div.appendChild(remove);
+    area.appendChild(div);
+  });
+}
+
+function clearScript() {
+  if (!state.currentStory.script.length) return;
+  if (!confirm('Clear all magic blocks?')) return;
+  state.currentStory.script = [];
+  renderScript();
+}
+
+// =====================================================
+// STORY PLAYER (executes scripts)
+// =====================================================
+let playStop = false;
+
+async function playStory() {
+  saveDrawing();
+  playStop = false;
+  document.getElementById('playerModal').classList.add('show');
+  showPageOnStage(0);
+  state.currentStory.currentPage = 0;
+
+  const script = state.currentStory.script;
+
+  if (script.length === 0) {
+    // Auto-flip through all pages
+    for (let i = 0; i < state.currentStory.pages.length; i++) {
+      if (playStop) return;
+      showPageOnStage(i);
+      await wait(2500);
+    }
+    return;
+  }
+
+  // Execute blocks (with simple repeat support)
+  let i = 0;
+  while (i < script.length) {
+    if (playStop) return;
+    const block = script[i];
+    if (block.action === 'repeat') {
+      const times = parseInt(block.inputs[0]) || 2;
+      // Find next block to repeat (just next one for simplicity)
+      const nextBlock = script[i + 1];
+      if (nextBlock) {
+        for (let r = 0; r < times; r++) {
+          if (playStop) return;
+          await executeBlock(nextBlock);
+        }
+        i += 2;
+        continue;
+      }
+    }
+    await executeBlock(block);
+    i++;
+  }
+}
+
+async function executeBlock(block) {
+  const stage = document.getElementById('storyStage');
+  const text = document.getElementById('stageText');
+
+  switch (block.action) {
+    case 'start':
+      showPageOnStage(0);
+      state.currentStory.currentPage = 0;
+      await wait(500);
+      break;
+    case 'say':
+      text.textContent = block.inputs[0] || 'Hello!';
+      text.style.display = 'block';
+      await wait(2000);
+      text.style.display = 'none';
+      break;
+    case 'wait':
+      await wait((parseFloat(block.inputs[0]) || 1) * 1000);
+      break;
+    case 'next':
+      state.currentStory.currentPage = (state.currentStory.currentPage + 1) % state.currentStory.pages.length;
+      stage.style.transform = 'rotateY(-15deg)';
+      await wait(300);
+      showPageOnStage(state.currentStory.currentPage);
+      stage.style.transform = '';
+      await wait(500);
+      break;
+    case 'show':
+      stage.style.filter = 'brightness(1.2)';
+      await wait(400);
+      stage.style.filter = '';
+      break;
+    case 'hide':
+      stage.style.filter = 'brightness(0.5)';
+      await wait(600);
+      stage.style.filter = '';
+      break;
+    case 'if':
+      // Friendly: if happy then say
+      text.textContent = block.inputs[0] || 'Yay!';
+      text.style.display = 'block';
+      stage.style.filter = 'hue-rotate(30deg)';
+      await wait(1500);
+      text.style.display = 'none';
+      stage.style.filter = '';
+      break;
+    case 'sound':
+      playSound(block.inputs[0]);
+      await wait(300);
+      break;
+  }
+}
+
+function playSound(name) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g);
+    g.connect(ctx.destination);
+    const baseFreq = 300 + ((name || 'ding').length * 60);
+    o.frequency.value = baseFreq;
+    o.type = 'sine';
+    g.gain.setValueAtTime(0.2, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+    o.start();
+    o.stop(ctx.currentTime + 0.4);
+  } catch (e) {}
+}
+
+function showPageOnStage(pageIdx) {
+  const stage = document.getElementById('storyStage');
+  // Remove old layers but keep stage-text
+  stage.querySelectorAll('.stage-layer').forEach(l => l.remove());
+
+  const page = state.currentStory.pages[pageIdx];
+  if (!page) return;
+
+  stage.style.background = page.bg && page.bg !== '#fff'
+    ? page.bg
+    : 'linear-gradient(180deg, #87ceeb, #98e4d6)';
+
+  // Background drawing
+  if (page.drawing) {
+    const img = document.createElement('img');
+    img.src = page.drawing;
+    img.className = 'stage-layer';
+    img.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;';
+    stage.appendChild(img);
+  }
+
+  // Layers
+  page.layers.forEach(layer => {
+    const div = document.createElement('div');
+    div.className = 'stage-layer';
+    div.style.cssText = 'position:absolute;left:' + layer.x + '%;top:' + layer.y + '%;width:' + layer.width + '%;height:' + layer.height + '%;';
+    if (layer.type === 'image') {
+      const img = document.createElement('img');
+      img.src = layer.src;
+      img.style.cssText = 'width:100%;height:100%;object-fit:contain;';
+      div.appendChild(img);
+    } else if (layer.type === 'text') {
+      div.textContent = layer.text;
+      div.style.color = layer.color || '#000';
+      div.style.fontSize = (layer.fontSize || 24) + 'px';
+      div.style.fontWeight = 'bold';
+      div.style.textShadow = '1px 1px 0 white, -1px -1px 0 white, 1px -1px 0 white, -1px 1px 0 white';
+      div.style.padding = '4px 8px';
+    } else if (layer.type === 'emoji') {
+      div.textContent = layer.text;
+      div.style.fontSize = (layer.fontSize || 60) + 'px';
+      div.style.display = 'flex';
+      div.style.alignItems = 'center';
+      div.style.justifyContent = 'center';
+    }
+    stage.appendChild(div);
+  });
+}
+
+function stopPlay() {
+  playStop = true;
+  document.getElementById('playerModal').classList.remove('show');
+  document.getElementById('stageText').style.display = 'none';
+}
+
+function wait(ms) {
+  return new Promise(r => setTimeout(r, ms));
+}
+
+// =====================================================
+// DATABASE (localStorage = your saved stories)
+// =====================================================
+function loadFromStorage() {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    if (data) {
+      const parsed = JSON.parse(data);
+      galleryStories = parsed.stories || [];
+    }
+  } catch (e) {
+    galleryStories = [];
+  }
+}
+
+function persistToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ stories: galleryStories, savedAt: new Date().toISOString() }));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function saveStory() {
+  saveDrawing();
+  state.currentStory.updatedAt = new Date().toISOString();
+  state.currentStory.title = document.getElementById('storyTitle').value || 'Untitled';
+
+  if (!state.currentStory.id) {
+    state.currentStory.id = 'story_' + Date.now();
+  }
+
+  const idx = galleryStories.findIndex(s => s.id === state.currentStory.id);
+  const copy = JSON.parse(JSON.stringify(state.currentStory));
+  if (idx >= 0) {
+    galleryStories[idx] = copy;
+  } else {
+    galleryStories.push(copy);
+  }
+
+  if (persistToStorage()) {
+    toast('💾 Saved "' + state.currentStory.title + '"!');
+  } else {
+    toast('⚠️ Could not save - storage full');
+  }
+}
+
+function newStory() {
+  const hasContent = state.currentStory.pages.some(p => p.layers.length > 0 || p.drawing);
+  if (hasContent && !confirm('Start a new story? (Make sure to save first!)')) return;
+  state.currentStory = makeNewStory();
+  document.getElementById('storyTitle').value = state.currentStory.title;
+  state.selectedLayer = null;
+  clearCanvas();
+  renderPage();
+  renderScript();
+  toast('✨ New story started!');
+}
+
+function loadStory(id) {
+  const story = galleryStories.find(s => s.id === id);
+  if (!story) return;
+  state.currentStory = JSON.parse(JSON.stringify(story));
+  state.currentStory.currentPage = 0;
+  state.selectedLayer = null;
+  document.getElementById('storyTitle').value = state.currentStory.title;
+  clearCanvas();
+  renderPage();
+  renderScript();
+  closeGallery();
+  toast('Loaded "' + story.title + '"!');
+}
+
+function deleteStoryFromGallery(id, event) {
+  if (event) event.stopPropagation();
+  if (!confirm('Delete this story forever?')) return;
+  galleryStories = galleryStories.filter(s => s.id !== id);
+  persistToStorage();
+  openGallery();
+  toast('Story deleted');
+}
+
+// =====================================================
+// GALLERY VIEW
+// =====================================================
+function openGallery() {
+  loadFromStorage();
+  const grid = document.getElementById('galleryGrid');
+  grid.innerHTML = '';
+
+  if (galleryStories.length === 0) {
+    grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;font-style:italic;padding:20px">No stories saved yet. Create one and click 💾 Save! ✨</p>';
+  } else {
+    // Sort by most recent
+    const sorted = [...galleryStories].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+    sorted.forEach(story => {
+      const item = document.createElement('div');
+      item.className = 'gallery-item';
+      const firstPage = story.pages[0] || { layers: [], drawing: null };
+      const previewBg = firstPage.drawing
+        ? 'background:url(' + firstPage.drawing + ') center/cover'
+        : 'background:' + (firstPage.bg || '#fff');
+      const layerEmojis = firstPage.layers
+        .filter(l => l.type === 'emoji' || l.type === 'text')
+        .slice(0, 4)
+        .map(l => l.text)
+        .join(' ') || '📖';
+
+      item.innerHTML =
+        '<div class="preview" style="' + previewBg + '">' + layerEmojis + '</div>' +
+        '<h3>' + escapeHtml(story.title) + '</h3>' +
+        '<div class="meta">📖 ' + story.pages.length + ' page' + (story.pages.length !== 1 ? 's' : '') + '</div>' +
+        '<div class="meta">📅 ' + new Date(story.updatedAt).toLocaleDateString() + '</div>' +
+        '<div style="display:flex;gap:4px;margin-top:6px">' +
+          '<button class="btn btn-primary" style="flex:1;font-size:11px;padding:5px" onclick="loadStory(\'' + story.id + '\')">📖 Open</button>' +
+          '<button class="btn btn-danger" style="font-size:11px;padding:5px" onclick="deleteStoryFromGallery(\'' + story.id + '\', event)">🗑️</button>' +
+        '</div>';
+      grid.appendChild(item);
+    });
+  }
+
+  document.getElementById('galleryModal').classList.add('show');
+}
+
+function closeGallery() {
+  document.getElementById('galleryModal').classList.remove('show');
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// =====================================================
+// WEB IMAGE SEARCH (Wikimedia Commons API - free, no auth)
+// =====================================================
+async function searchWeb() {
+  const query = document.getElementById('webSearch').value.trim();
+  if (!query) return toast('Type something to search!');
+  const results = document.getElementById('searchResults');
+  results.innerHTML = '<p style="grid-column:1/-1;font-size:11px;text-align:center">🔍 Searching...</p>';
+
+  try {
+    const url = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=' +
+      encodeURIComponent(query + ' filetype:bitmap') +
+      '&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url&iiurlwidth=200&origin=*';
+    const res = await fetch(url);
+    const data = await res.json();
+
+    results.innerHTML = '';
+    if (data.query && data.query.pages) {
+      Object.values(data.query.pages).forEach(page => {
+        if (page.imageinfo && page.imageinfo[0]) {
+          const img = document.createElement('img');
+          img.src = page.imageinfo[0].thumburl || page.imageinfo[0].url;
+          img.title = page.title;
+          img.crossOrigin = 'anonymous';
+          img.onclick = () => {
+            addImageLayer(page.imageinfo[0].url);
+            toast('Picture added! 🎨');
+          };
+          results.appendChild(img);
+        }
+      });
+    }
+    if (results.children.length === 0) {
+      results.innerHTML = '<p style="grid-column:1/-1;font-size:11px">No pictures found. Try another word!</p>';
+    }
+  } catch (e) {
+    results.innerHTML = '<p style="grid-column:1/-1;font-size:11px;color:red">Could not search - check internet!</p>';
+  }
+}
+
+// =====================================================
+// STORY IDEA GENERATOR (meaning + magic)
+// =====================================================
+const storyIdeas = [
+  "A unicorn who lost her sparkle goes on a brave adventure to find what really makes her shine 🦄✨",
+  "Two best friends discover a magical garden where the flowers tell secrets 🌸",
+  "A brave little cat sails across a rainbow ocean to find her lost brother 🌈",
+  "A girl who can talk to butterflies must save the forest from being forgotten 🦋",
+  "A princess who would rather build robots than wear crowns proves you can be both 👑🤖",
+  "A lonely cloud makes friends with a kind dragon and they paint sunsets together ☁️🐉",
+  "A baker whose cakes give people courage helps a shy friend find her voice 🍰",
+  "A treehouse that flies to different worlds teaches two kids about kindness 🏠",
+  "A forgetful wizard learns that friends remember the important things for you 🧙‍♀️",
+  "Two siblings find a tiny door and meet creatures who teach them to listen 🚪",
+  "A dancing rabbit teaches the moon how to dance and the stars cheer 🐰🌙",
+  "A girl plants a magic seed - when she is kind, it grows a star 🌟",
+  "A grumpy bear learns that hugs from a small friend can melt any frown 🐻❤️",
+  "A fox finds a glowing book and reads stories that come true 📖🦊",
+  "A sad raindrop discovers it is the most important part of every flower 💧🌷"
+];
+
+function newStoryIdea() {
+  const idea = storyIdeas[Math.floor(Math.random() * storyIdeas.length)];
+  document.getElementById('storyIdea').textContent = idea;
+}
+
+// =====================================================
+// TOAST NOTIFICATIONS
+// =====================================================
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// =====================================================
+// AUTO-SAVE every 30 seconds (only if story has been named/saved)
+// =====================================================
+setInterval(() => {
+  if (state.currentStory.id) {
+    saveStory();
+  }
+}, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+%% Sky remote -> PC bridge
+%% One bus, three interchangeable sources. "Unilateral" by design —
+%% the daemon has no idea which source an event came from.
+
+flowchart TD
+    classDef hw fill:#1e293b,color:#fff,stroke:#0ea5e9,stroke-width:2px
+    classDef sw fill:#0f172a,color:#e2e8f0,stroke:#22c55e,stroke-width:1px
+    classDef decision fill:#451a03,color:#fef3c7,stroke:#f59e0b,stroke-width:2px
+    classDef out fill:#1e1b4b,color:#e0e7ff,stroke:#a855f7,stroke-width:2px
+    classDef source fill:#064e3b,color:#d1fae5,stroke:#10b981,stroke-width:2px
+
+    %% ---- SOURCE 1: physical Sky BLE remote ----
+    SKY[Sky voice remote<br/>EC201/EC202/Glass]:::hw
+    BTDONGLE[BT/BLE dongle<br/>nRF52840 / CSR / TP-Link]:::hw
+    SKY -- BLE adv + HID reports --> BTDONGLE
+    SKY -- ATVV RX or HID Report 30 --> BTDONGLE
+    BTDONGLE --> BTHSTACK[Windows BT stack<br/>bthserv + bthport.sys]:::sw
+    BTHSTACK --> BLEAK[bleak BleakClient<br/>notify subscribe]:::sw
+    BLEAK --> BLESRC[BleSource<br/>sources/ble_source.py]:::source
+
+    %% ---- SOURCE 2: virtual remote ----
+    VRUI[pygame window<br/>clean-room drawn buttons<br/>no Sky assets]:::sw
+    VRUI --> VRAPP[virtual_remote/app.py<br/>subprocess, JSON line protocol]:::sw
+    VRAPP --> VSRC[VirtualSource<br/>sources/virtual_source.py]:::source
+
+    %% ---- SOURCE 3: DIY ESP32 ----
+    ESP32[ESP32 DevKitC<br/>tactile switches + optional I2S mic]:::hw
+    ESP32 -- USB-UART 115200 8N1 --> CP210[CP210x / CH340 driver]:::sw
+    CP210 --> SERIAL[pyserial reader]:::sw
+    SERIAL --> ESPSRC[Esp32Source<br/>sources/esp32_source.py]:::source
+
+    %% ---- Merge ----
+    BLESRC --> BUS[MultiSource<br/>sources/multi_source.py<br/>asyncio.Queue merge]:::sw
+    VSRC --> BUS
+    ESPSRC --> BUS
+
+    BUS --> DAEMON[bridge_daemon.py<br/>async for ev in bus]:::sw
+
+    DAEMON -- BUTTON_TAP --> DISPATCH{foreground app?}:::decision
+    DAEMON -- VOICE_START / VOICE_FRAME / VOICE_END --> VBUF[buffer audio payload]:::sw
+
+    VBUF --> STT[stt_pipeline.py<br/>Vosk offline STT]:::sw
+    STT --> NLU{text_to_action}:::decision
+
+    DISPATCH -- spotify --> SP[per_app.spotify]:::out
+    DISPATCH -- vlc --> VL[per_app.vlc]:::out
+    DISPATCH -- obs64 --> OB[per_app.obs64]:::out
+    DISPATCH -- default --> GL[global table]:::out
+    NLU --> GL
+
+    SP & VL & OB & GL --> ACTION[action_dispatch.run_action]:::sw
+
+    ACTION --> WINSEND[Windows SendInput<br/>pynput / keyboard]:::sw
+    ACTION --> SHELL[subprocess spawn]:::sw
+    ACTION --> AHK[AutoHotkey v2 script]:::sw
+
+    WINSEND --> APPS[Active foreground app]:::out
+    SHELL --> APPS
+    AHK --> APPS
+
+    %% ---- Reflex / fallback rules ----
+    BUS -. source crashes .-> RESPAWN[MultiSource keeps others alive<br/>crashed source auto-restarts]:::sw
+    BLEAK -. BT disconnect .-> RECONNECT[BleSource scan + reconnect loop]:::sw
+    VRAPP -. pygame crash .-> VRESPAWN[VirtualSource respawns in 1s]:::sw
+    SERIAL -. unplugged .-> SWAIT[Esp32Source polls for VID<br/>re-opens on plug-in]:::sw
+    HidHide[HidHide kernel filter<br/>hides real Sky HID from OS<br/>so only bridge sees it]:::sw
+    BTHSTACK -. exclusive .-> HidHide
+    HidHide -. still exposes .-> BLEAK
